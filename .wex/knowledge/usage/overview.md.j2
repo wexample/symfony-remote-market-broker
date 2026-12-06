@@ -1,6 +1,8 @@
 ## Brokers
 
-Implementing any capability interface registers a service in `BrokerRegistry`: `getBalanceReaders()`, `getBalanceReader($name)`, `getPositionReaders()`, `getFillReaders()`, `has($name, $capability)`. A broker is named by `getName()` — `hyperliquid`, `ibkr` —, unique among the app's.
+Implementing any capability interface registers a service in `BrokerRegistry`: `getBalanceReaders()`, `getBalanceReader($name)`, `getBalanceHistoryReaders()`, `getPositionReaders()`, `getFillReaders()`, `has($name, $capability)`.
+
+The capabilities: `AccountBalanceReaderInterface` (its worth now), `BalanceHistoryReaderInterface` (its worth over time, kept by the broker: what fills a history back to before the app read it), `PositionReaderInterface`, `FillReaderInterface`. A broker is named by `getName()` — `hyperliquid`, `ibkr` —, unique among the app's.
 
 ## What a broker hands back
 
@@ -14,4 +16,4 @@ Amounts, prices and quantities are the decimal text the broker sends (`DecimalHe
 
 A broker that refused or answered what cannot be read throws `BrokerException`.
 
-`FakeBroker` offers every capability in memory, for tests and demos: set its `balance`, `positions` and `fills`, or make it `unreachable`.
+`FakeBroker` offers every capability in memory, for tests and demos: set its `balance`, `history`, `positions` and `fills`, or make it `unreachable`.

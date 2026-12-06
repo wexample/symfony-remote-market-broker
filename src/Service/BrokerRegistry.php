@@ -4,6 +4,7 @@ namespace Wexample\SymfonyRemoteMarketBroker\Service;
 
 use InvalidArgumentException;
 use Wexample\SymfonyRemoteMarketBroker\Interface\AccountBalanceReaderInterface;
+use Wexample\SymfonyRemoteMarketBroker\Interface\BalanceHistoryReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\BrokerInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\FillReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\PositionReaderInterface;
@@ -41,6 +42,19 @@ class BrokerRegistry
     public function getBalanceReaders(): array
     {
         return $this->all(AccountBalanceReaderInterface::class);
+    }
+
+    public function getBalanceHistoryReader(string $name): BalanceHistoryReaderInterface
+    {
+        return $this->get($name, BalanceHistoryReaderInterface::class);
+    }
+
+    /**
+     * @return array<string, BalanceHistoryReaderInterface> by name
+     */
+    public function getBalanceHistoryReaders(): array
+    {
+        return $this->all(BalanceHistoryReaderInterface::class);
     }
 
     public function getPositionReader(string $name): PositionReaderInterface

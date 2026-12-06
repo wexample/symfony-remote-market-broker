@@ -31,6 +31,7 @@ class BrokerRegistryTest extends TestCase
         $this->assertSame(['hyperliquid', 'bank'], array_keys($registry->getBrokers()));
         $this->assertSame(['hyperliquid', 'bank'], array_keys($registry->getBalanceReaders()));
         $this->assertSame(['hyperliquid'], array_keys($registry->getFillReaders()));
+        $this->assertSame(['hyperliquid'], array_keys($registry->getBalanceHistoryReaders()));
         $this->assertSame('250.5', $registry->getBalanceReader('bank')->readBalance()->equity);
         $this->assertTrue($registry->has('bank'));
         $this->assertFalse($registry->has('bank', FillReaderInterface::class));

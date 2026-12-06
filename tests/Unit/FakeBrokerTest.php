@@ -28,6 +28,20 @@ class FakeBrokerTest extends TestCase
         $this->assertCount(3, [...$broker->readFills(new DateTimeImmutable('2026-01-01'))]);
     }
 
+    public function testTheHistoryIsReadSinceADateOldestFirst(): void
+    {
+        $broker = new FakeBroker();
+        $broker->history = [
+            new \Wexample\SymfonyRemoteMarketBroker\Class\AccountBalance('12', 'USD', null, new DateTimeImmutable('2026-12-03')),
+            new \Wexample\SymfonyRemoteMarketBroker\Class\AccountBalance('10', 'USD', null, new DateTimeImmutable('2026-12-01')),
+            new \Wexample\SymfonyRemoteMarketBroker\Class\AccountBalance('11', 'USD', null, new DateTimeImmutable('2026-12-02')),
+        ];
+
+        $read = [...$broker->readBalanceHistory(new DateTimeImmutable('2026-12-02'))];
+
+        $this->assertSame(['11', '12'], array_map(static fn ($point): string => $point->equity, $read));
+    }
+
     public function testPositionsAreReadAsSet(): void
     {
         $broker = new FakeBroker();
