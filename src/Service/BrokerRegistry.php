@@ -6,8 +6,10 @@ use InvalidArgumentException;
 use Wexample\SymfonyRemoteMarketBroker\Interface\AccountBalanceReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\BalanceHistoryReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\BrokerInterface;
+use Wexample\SymfonyRemoteMarketBroker\Interface\FeeReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\FillReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\PositionReaderInterface;
+use Wexample\SymfonyRemoteMarketBroker\Interface\PriceReaderInterface;
 
 /**
  * Every broker account the application has, found by name and capability: a
@@ -81,6 +83,32 @@ class BrokerRegistry
     public function getFillReaders(): array
     {
         return $this->all(FillReaderInterface::class);
+    }
+
+    public function getFeeReader(string $name): FeeReaderInterface
+    {
+        return $this->get($name, FeeReaderInterface::class);
+    }
+
+    /**
+     * @return array<string, FeeReaderInterface> by name
+     */
+    public function getFeeReaders(): array
+    {
+        return $this->all(FeeReaderInterface::class);
+    }
+
+    public function getPriceReader(string $name): PriceReaderInterface
+    {
+        return $this->get($name, PriceReaderInterface::class);
+    }
+
+    /**
+     * @return array<string, PriceReaderInterface> by name
+     */
+    public function getPriceReaders(): array
+    {
+        return $this->all(PriceReaderInterface::class);
     }
 
     /**

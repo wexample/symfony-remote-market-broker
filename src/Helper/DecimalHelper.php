@@ -28,6 +28,19 @@ final class DecimalHelper
     }
 
     /**
+     * A computed number as decimal text: ten decimals at most, without the
+     * exponent a float is printed with, nor a trailing zero.
+     */
+    public static function fromFloat(
+        float $value,
+        int $decimals = 10
+    ): string {
+        $text = rtrim(rtrim(number_format($value, $decimals, '.', ''), '0'), '.');
+
+        return '' === $text || '-0' === $text ? '0' : $text;
+    }
+
+    /**
      * @throws InvalidArgumentException not a decimal number, or not above zero
      */
     public static function positive(

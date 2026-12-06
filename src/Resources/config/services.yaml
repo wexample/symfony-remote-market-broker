@@ -8,3 +8,13 @@ services:
         public: true
         arguments:
             $brokers: !tagged_iterator wexample_symfony_remote_market_broker.broker
+
+    # Paper accounts kept in memory until the app stores them: it aliases
+    # PaperLedgerInterface to its own ledger.
+    Wexample\SymfonyRemoteMarketBroker\Class\InMemoryPaperLedger: ~
+
+    Wexample\SymfonyRemoteMarketBroker\Interface\PaperLedgerInterface:
+        alias: Wexample\SymfonyRemoteMarketBroker\Class\InMemoryPaperLedger
+
+    Wexample\SymfonyRemoteMarketBroker\Service\PaperBrokerFactory:
+        public: true

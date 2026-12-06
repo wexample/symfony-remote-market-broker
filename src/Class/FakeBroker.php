@@ -5,17 +5,21 @@ namespace Wexample\SymfonyRemoteMarketBroker\Class;
 use DateTimeInterface;
 use Wexample\SymfonyRemoteMarketBroker\Exception\BrokerException;
 use Wexample\SymfonyRemoteMarketBroker\Interface\AccountBalanceReaderInterface;
+use Wexample\SymfonyRemoteMarketBroker\Enum\MarketKind;
 use Wexample\SymfonyRemoteMarketBroker\Interface\BalanceHistoryReaderInterface;
+use Wexample\SymfonyRemoteMarketBroker\Interface\FeeReaderInterface;
+use Wexample\SymfonyRemoteMarketBroker\Interface\PriceReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\FillReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\PositionReaderInterface;
 
 /**
  * An in-memory account offering every capability, for tests and demos.
  *
- * Tests set what it holds — `balance`, its `history`, `positions`, `fills` — and make it fail
+ * Tests set what it holds — `balance`, its `history`, `positions`, `fills` —, its `prices` and
+ * `fees`, and make it fail
  * with `unreachable`, as a broker out of reach would: every reading then throws.
  */
-class FakeBroker implements AccountBalanceReaderInterface, BalanceHistoryReaderInterface, PositionReaderInterface, FillReaderInterface
+class FakeBroker implements AccountBalanceReaderInterface, BalanceHistoryReaderInterface, PositionReaderInterface, FillReaderInterface, FeeReaderInterface, PriceReaderInterface
 {
     /** @var list<AccountBalance> */
     public array $history = [];
@@ -26,6 +30,11 @@ class FakeBroker implements AccountBalanceReaderInterface, BalanceHistoryReaderI
     /** @var list<AccountFill> */
     public array $fills = [];
 
+    /** @var array<string, string> by symbol */
+    public array $prices = [];
+
+    public BrokerFees $fees;
+
     /** The reason every reading fails, or null while it answers. */
     public ?string $unreachable = null;
 
@@ -33,11 +42,26 @@ class FakeBroker implements AccountBalanceReaderInterface, BalanceHistoryReaderI
         private readonly string $name = 'fake',
         public AccountBalance $balance = new AccountBalance('1000', 'USD'),
     ) {
+        $this->fees = new BrokerFees(0.0002, 0.0005, 'USD');
     }
 
     public function getName(): string
     {
         return $this->name;
+    }
+
+    public function readFees(MarketKind $kind): BrokerFees
+    {
+        $this->answer();
+
+        return $this->fees;
+    }
+
+    public function readPrice(string $symbol): string
+    {
+        $this->answer();
+
+        return $this->prices[$symbol] ?? throw new BrokerException(sprintf('No price for %s.', $symbol));
     }
 
     public function readBalance(): AccountBalance
