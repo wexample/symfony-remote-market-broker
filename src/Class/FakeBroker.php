@@ -3,14 +3,14 @@
 namespace Wexample\SymfonyRemoteMarketBroker\Class;
 
 use DateTimeInterface;
+use Wexample\SymfonyRemoteMarketBroker\Enum\MarketKind;
 use Wexample\SymfonyRemoteMarketBroker\Exception\BrokerException;
 use Wexample\SymfonyRemoteMarketBroker\Interface\AccountBalanceReaderInterface;
-use Wexample\SymfonyRemoteMarketBroker\Enum\MarketKind;
 use Wexample\SymfonyRemoteMarketBroker\Interface\BalanceHistoryReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\FeeReaderInterface;
-use Wexample\SymfonyRemoteMarketBroker\Interface\PriceReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\FillReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\PositionReaderInterface;
+use Wexample\SymfonyRemoteMarketBroker\Interface\PriceReaderInterface;
 
 /**
  * An in-memory account offering every capability, for tests and demos.
