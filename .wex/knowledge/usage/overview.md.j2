@@ -14,7 +14,7 @@ Provider-neutral, read-only objects:
 
 Amounts, prices and quantities are the decimal text the broker sends (`DecimalHelper`): a float would round a crypto account at its eighth decimal. A value that is not a plain decimal is refused at construction.
 
-A broker that refused or answered what cannot be read throws `BrokerException`.
+A broker that refused or answered what cannot be read throws `BrokerException`. One asked for what its missing credentials would give throws `BrokerNotConfiguredException`, a `BrokerException` an app reading every broker passes over.
 
 `FakeBroker` offers every capability in memory, for tests and demos: set its `balance`, `history`, `positions` and `fills`, or make it `unreachable`.
 
