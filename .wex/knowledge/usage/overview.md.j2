@@ -1,0 +1,17 @@
+## Brokers
+
+Implementing any capability interface registers a service in `BrokerRegistry`: `getBalanceReaders()`, `getBalanceReader($name)`, `getPositionReaders()`, `getFillReaders()`, `has($name, $capability)`. A broker is named by `getName()` — `hyperliquid`, `ibkr` —, unique among the app's.
+
+## What a broker hands back
+
+Provider-neutral, read-only objects:
+
+- `AccountBalance`: `equity` — the whole account, its positions marked at their current price —, `available` when the broker says it, `currencyCode`, `readAt`.
+- `AccountPosition`: the broker's `symbol`, its `side` (`PositionSide`), a `quantity` above zero, entry and mark prices, `unrealizedPnl`, `leverage`.
+- `AccountFill`: the broker's `externalId` — the same from one reading to the next —, `side` (`FillSide`), quantity, price, `fee` (negative for a rebate), `realizedPnl`, `dateExecuted`.
+
+Amounts, prices and quantities are the decimal text the broker sends (`DecimalHelper`): a float would round a crypto account at its eighth decimal. A value that is not a plain decimal is refused at construction.
+
+A broker that refused or answered what cannot be read throws `BrokerException`.
+
+`FakeBroker` offers every capability in memory, for tests and demos: set its `balance`, `positions` and `fills`, or make it `unreachable`.

@@ -1,0 +1,10 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    Wexample\SymfonyRemoteMarketBroker\Service\BrokerRegistry:
+        public: true
+        arguments:
+            $brokers: !tagged_iterator wexample_symfony_remote_market_broker.broker
