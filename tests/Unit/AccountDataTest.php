@@ -9,7 +9,9 @@ use PHPUnit\Framework\TestCase;
 use Wexample\SymfonyRemoteMarketBroker\Class\AccountBalance;
 use Wexample\SymfonyRemoteMarketBroker\Class\AccountFill;
 use Wexample\SymfonyRemoteMarketBroker\Class\AccountPosition;
+use Wexample\SymfonyRemoteMarketBroker\Class\ListedMarket;
 use Wexample\SymfonyRemoteMarketBroker\Enum\FillSide;
+use Wexample\SymfonyRemoteMarketBroker\Enum\MarketKind;
 use Wexample\SymfonyRemoteMarketBroker\Enum\PositionSide;
 
 class AccountDataTest extends TestCase
@@ -48,5 +50,22 @@ class AccountDataTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $build();
+    }
+
+    public function testAListedMarketKeepsWhatItsBrokerSaysAndNothingElse(): void
+    {
+        $market = new ListedMarket('xyz:GOLD', 'GOLD', 'USDC', MarketKind::Perpetual, '10', quantityStep: '0.0001', maxLeverage: 25.0);
+
+        $this->assertSame('10', $market->minNotional);
+        $this->assertNull($market->minQuantity);
+        $this->assertSame('0.0001', $market->quantityStep);
+        $this->assertSame(25.0, $market->maxLeverage);
+    }
+
+    public function testAListedMarketRefusesWhatIsNoNumber(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new ListedMarket('BTC-USDT', 'BTC', 'USDT', MarketKind::Spot, 'ten');
     }
 }

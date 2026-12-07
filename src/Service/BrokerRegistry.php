@@ -8,6 +8,7 @@ use Wexample\SymfonyRemoteMarketBroker\Interface\BalanceHistoryReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\BrokerInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\FeeReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\FillReaderInterface;
+use Wexample\SymfonyRemoteMarketBroker\Interface\MarketListReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\PositionReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\PriceReaderInterface;
 
@@ -109,6 +110,19 @@ class BrokerRegistry
     public function getPriceReaders(): array
     {
         return $this->all(PriceReaderInterface::class);
+    }
+
+    public function getMarketListReader(string $name): MarketListReaderInterface
+    {
+        return $this->get($name, MarketListReaderInterface::class);
+    }
+
+    /**
+     * @return array<string, MarketListReaderInterface> by name
+     */
+    public function getMarketListReaders(): array
+    {
+        return $this->all(MarketListReaderInterface::class);
     }
 
     /**
