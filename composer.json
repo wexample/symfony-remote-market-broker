@@ -1,7 +1,7 @@
 {
   "name": "wexample/symfony-remote-market-broker",
   "description": "Market broker contracts: read an account's balance, its open positions and its fills, whatever the broker",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "library",
   "license": "MIT",
   "autoload": {
