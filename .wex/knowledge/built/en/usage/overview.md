@@ -2,7 +2,7 @@
 
 Implementing any capability interface registers a service in `BrokerRegistry`: `getBalanceReaders()`, `getBalanceReader($name)`, `getBalanceHistoryReaders()`, `getPositionReaders()`, `getFillReaders()`, `has($name, $capability)`.
 
-The capabilities: `AccountBalanceReaderInterface` (its worth now), `BalanceHistoryReaderInterface` (its worth over time, kept by the broker: what fills a history back to before the app read it), `PositionReaderInterface`, `FillReaderInterface`. A broker is named by `getName()` — `hyperliquid`, `ibkr` —, unique among the app's.
+The capabilities: `AccountBalanceReaderInterface` (its worth now), `BalanceHistoryReaderInterface` (its worth over time, kept by the broker: what fills a history back to before the app read it), `PositionReaderInterface`, `FillReaderInterface`, `PositionModeReaderInterface` (which way this account holds positions — `net` or `hedge` —, for a broker whose accounts may be set either way: its owner's choice there, read with the account's keys rather than declared again in the app). A broker is named by `getName()` — `hyperliquid`, `ibkr` —, unique among the app's.
 
 ## What a broker hands back
 

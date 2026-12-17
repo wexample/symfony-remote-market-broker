@@ -1,6 +1,6 @@
 # symfony-remote-market-broker
 
-Version: 2.5.1
+Version: 2.6.0
 
 Market broker contracts: read an account's balance, its open positions and its fills, whatever the broker
 
