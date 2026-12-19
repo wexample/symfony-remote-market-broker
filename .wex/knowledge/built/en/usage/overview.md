@@ -14,7 +14,11 @@ Provider-neutral, read-only objects:
 
 Amounts, prices and quantities are the decimal text the broker sends (`DecimalHelper`): a float would round a crypto account at its eighth decimal. A value that is not a plain decimal is refused at construction.
 
-A broker that refused or answered what cannot be read throws `BrokerException`. One asked for what its missing credentials would give throws `BrokerNotConfiguredException`, a `BrokerException` an app reading every broker passes over.
+A broker that refused or answered what cannot be read throws `BrokerException`. One asked for what its missing credentials would give throws `BrokerNotConfiguredException`, a `BrokerException` an app reading every broker passes over — as php-remote's `RemoteGuard` does, without reporting anything.
+
+`BrokerException` is the family's own rather than php-remote's `RemoteException`: a broker that is no remote — `FakeBroker`, a paper account, an app's own references — raises it alike, and has no key among the remotes to carry.
+
+A broker asked over HTTP extends `AbstractHttpBroker`, itself symfony-remote's `AbstractHttpRemote`: its requests, its status asked once, its `options`, and how a server out of reach or refusing is worded are shared; it names its `KEY` among the app's remotes (`market_broker_<name>`) and its title.
 
 `FakeBroker` offers every capability in memory, for tests and demos: set its `balance`, `history`, `positions` and `fills`, or make it `unreachable`.
 

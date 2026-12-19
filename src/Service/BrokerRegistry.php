@@ -2,7 +2,7 @@
 
 namespace Wexample\SymfonyRemoteMarketBroker\Service;
 
-use InvalidArgumentException;
+use Wexample\SymfonyRemote\Class\AbstractCapabilityRegistry;
 use Wexample\SymfonyRemoteMarketBroker\Interface\AccountBalanceReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\BalanceHistoryReaderInterface;
 use Wexample\SymfonyRemoteMarketBroker\Interface\BrokerInterface;
@@ -15,15 +15,17 @@ use Wexample\SymfonyRemoteMarketBroker\Interface\PriceReaderInterface;
 /**
  * Every broker account the application has, found by name and capability: a
  * portfolio's history reads `getBalanceReaders()`, whatever the brokers are.
+ *
+ * @extends AbstractCapabilityRegistry<BrokerInterface>
  */
-class BrokerRegistry
+class BrokerRegistry extends AbstractCapabilityRegistry
 {
     /**
      * @param iterable<BrokerInterface> $brokers
      */
-    public function __construct(
-        private readonly iterable $brokers = [],
-    ) {
+    public function __construct(iterable $brokers = [])
+    {
+        parent::__construct($brokers);
     }
 
     /**
@@ -125,49 +127,8 @@ class BrokerRegistry
         return $this->all(MarketListReaderInterface::class);
     }
 
-    /**
-     * @param class-string<BrokerInterface> $capability
-     */
-    public function has(
-        string $name,
-        string $capability = BrokerInterface::class
-    ): bool {
-        return isset($this->all($capability)[$name]);
-    }
-
-    /**
-     * @template T of BrokerInterface
-     *
-     * @param class-string<T> $capability
-     *
-     * @return T
-     *
-     * @throws InvalidArgumentException no broker of that name offers it
-     */
-    private function get(
-        string $name,
-        string $capability
-    ): BrokerInterface {
-        return $this->all($capability)[$name]
-            ?? throw new InvalidArgumentException(sprintf('No broker "%s" offering %s.', $name, $capability));
-    }
-
-    /**
-     * @template T of BrokerInterface
-     *
-     * @param class-string<T> $capability
-     *
-     * @return array<string, T>
-     */
-    private function all(string $capability): array
+    protected function getProviderLabel(): string
     {
-        $found = [];
-        foreach ($this->brokers as $broker) {
-            if ($broker instanceof $capability) {
-                $found[$broker->getName()] = $broker;
-            }
-        }
-
-        return $found;
+        return 'broker';
     }
 }

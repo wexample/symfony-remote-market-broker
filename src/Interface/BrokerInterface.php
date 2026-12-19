@@ -2,6 +2,8 @@
 
 namespace Wexample\SymfonyRemoteMarketBroker\Interface;
 
+use Wexample\SymfonyRemote\Interface\CapabilityProviderInterface;
+
 /**
  * A trading account held at a broker or an exchange. What it offers is said
  * by the capabilities it implements — its balance, its positions, its fills —:
@@ -9,7 +11,7 @@ namespace Wexample\SymfonyRemoteMarketBroker\Interface;
  * nothing else. A broker is also a RemoteInterface (symfony-remote), so its
  * connection is checked with the app's other remotes.
  */
-interface BrokerInterface
+interface BrokerInterface extends CapabilityProviderInterface
 {
     /**
      * Unique among the app's brokers — `hyperliquid`, `ibkr` —: what the
