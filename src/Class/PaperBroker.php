@@ -95,7 +95,7 @@ class PaperBroker implements AccountBalanceReaderInterface, PositionReaderInterf
         ];
         $this->ledger->save($this->getName(), $state);
 
-        return $this->fillOf(end($state->fills));
+        return $this->fillOf(end($state->fills), $state->currencyCode);
     }
 
     public function readBalance(): AccountBalance
@@ -133,7 +133,10 @@ class PaperBroker implements AccountBalanceReaderInterface, PositionReaderInterf
         DateTimeInterface $from,
         ?DateTimeInterface $to = null
     ): iterable {
-        $fills = array_map($this->fillOf(...), $this->state()->fills);
+        // Loaded once, its currency read with its fills: asked of the ledger for each of them, the whole
+        // account — every fill it keeps — would be loaded as many times as it has fills.
+        $state = $this->state();
+        $fills = array_map(fn (array $fill): AccountFill => $this->fillOf($fill, $state->currencyCode), $state->fills);
 
         return array_values(array_filter(
             $fills,
@@ -148,10 +151,13 @@ class PaperBroker implements AccountBalanceReaderInterface, PositionReaderInterf
     }
 
     /**
-     * @param array<string, mixed> $fill as `placeOrder()` wrote it
+     * @param array<string, mixed> $fill         as `placeOrder()` wrote it
+     * @param string               $currencyCode the account's, its fees being charged in it
      */
-    private function fillOf(array $fill): AccountFill
-    {
+    private function fillOf(
+        array $fill,
+        string $currencyCode
+    ): AccountFill {
         return new AccountFill(
             $fill['externalId'],
             $fill['symbol'],
@@ -159,7 +165,7 @@ class PaperBroker implements AccountBalanceReaderInterface, PositionReaderInterf
             $fill['quantity'],
             $fill['price'],
             $fill['fee'],
-            $this->state()->currencyCode,
+            $currencyCode,
             new DateTimeImmutable($fill['dateExecuted']),
             null,
             $fill['realizedPnl'],

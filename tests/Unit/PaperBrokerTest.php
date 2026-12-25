@@ -5,10 +5,12 @@ namespace Wexample\SymfonyRemoteMarketBroker\Tests\Unit;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Wexample\SymfonyRemoteMarketBroker\Class\AccountFill;
 use Wexample\SymfonyRemoteMarketBroker\Class\BrokerFees;
 use Wexample\SymfonyRemoteMarketBroker\Class\FakeBroker;
 use Wexample\SymfonyRemoteMarketBroker\Class\InMemoryPaperLedger;
 use Wexample\SymfonyRemoteMarketBroker\Class\OrderRequest;
+use Wexample\SymfonyRemoteMarketBroker\Class\PaperAccountState;
 use Wexample\SymfonyRemoteMarketBroker\Class\PaperBroker;
 use Wexample\SymfonyRemoteMarketBroker\Enum\FillSide;
 use Wexample\SymfonyRemoteMarketBroker\Enum\MarketKind;
@@ -99,6 +101,35 @@ class PaperBrokerTest extends TestCase
 
         $this->assertSame('999.5', $again->readBalance()->equity);
         $this->assertCount(1, [...$again->readFills(new DateTimeImmutable('-1 minute'))]);
+    }
+
+    public function testTheLedgerIsLoadedOnceAnOrderAndOnceForTheFillsHoweverManyTheyAre(): void
+    {
+        $ledger = new class () extends InMemoryPaperLedger {
+            public int $loads = 0;
+
+            public function load(string $account): ?PaperAccountState
+            {
+                ++$this->loads;
+
+                return parent::load($account);
+            }
+        };
+        $paper = new PaperBroker($this->broker, $this->broker, $ledger, 1000.0);
+
+        foreach (['0.01', '0.02', '0.03'] as $quantity) {
+            $paper->placeOrder(new OrderRequest('BTC', FillSide::Buy, $quantity));
+        }
+
+        // An order reads the account once, to write it back.
+        $this->assertSame(3, $ledger->loads);
+
+        $ledger->loads = 0;
+        $fills = [...$paper->readFills(new DateTimeImmutable('-1 minute'))];
+
+        // The fills come from one load of the account, not one more for each of them.
+        $this->assertSame(1, $ledger->loads);
+        $this->assertSame([['0.01', 'USD'], ['0.02', 'USD'], ['0.03', 'USD']], array_map(static fn (AccountFill $fill): array => [$fill->quantity, $fill->feeCurrencyCode], $fills));
     }
 
     public function testAMinimumFeeAndAFeeAUnitAreCharged(): void
