@@ -5,6 +5,7 @@ namespace Wexample\SymfonyRemoteMarketBroker\Class;
 use RuntimeException;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 use Throwable;
+use Wexample\PhpRemote\Class\RemoteCall;
 use Wexample\SymfonyRemote\Class\AbstractHttpRemote;
 use Wexample\SymfonyRemoteMarketBroker\Exception\BrokerException;
 use Wexample\SymfonyRemoteMarketBroker\Exception\BrokerNotConfiguredException;
@@ -54,7 +55,8 @@ abstract class AbstractHttpBroker extends AbstractHttpRemote implements BrokerIn
 
     /**
      * The JSON of an answer given with HTTP 200; any other status is a refusal,
-     * raised with what the broker said.
+     * raised with what the broker said — as a call keeps it: its beginning,
+     * without a credential it names.
      *
      * @param string $subject what was asked, as the refusal names it: a path, a kind of query
      *
@@ -65,7 +67,7 @@ abstract class AbstractHttpBroker extends AbstractHttpRemote implements BrokerIn
         string $subject
     ): array {
         if (200 !== $response->getStatusCode()) {
-            throw new BrokerException(sprintf('%s refused %s: HTTP %d %s', $this->getTitle(), $subject, $response->getStatusCode(), $response->getContent(false)));
+            throw new BrokerException(sprintf('%s refused %s: HTTP %d %s', $this->getTitle(), $subject, $response->getStatusCode(), RemoteCall::redact($response->getContent(false), $this->getSecrets())));
         }
 
         return $response->toArray();
