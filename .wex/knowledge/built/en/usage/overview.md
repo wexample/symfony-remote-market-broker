@@ -22,6 +22,10 @@ A broker asked over HTTP extends `AbstractHttpBroker`, itself symfony-remote's `
 
 `FakeBroker` offers every capability in memory, for tests and demos: set its `balance`, `history`, `positions` and `fills`, or make it `unreachable`.
 
+## Where a share is quoted
+
+A broker trades a share around the clock; the share's own exchange opens and closes. `StockExchangeReaderInterface::readStockExchange($symbol)` gives the `StockExchange` one of its markets follows — a case by city, its value the exchange's code in ISO 10383 (`StockExchange::Seoul`, `XKRX`) —, null when the broker names none. Each broker writes an exchange its own way — `TSE` is Tokyo at one, Toronto at another —: the client reads its broker's words, and raises a `BrokerException` on a name it does not know rather than leave it out.
+
 ## Fees and prices
 
 `FeeReaderInterface::readFees(MarketKind $kind)` gives a broker's `BrokerFees` on one kind of market (`MarketKind`: spot, perpetual, future, stock, forex, cfd): a maker and a taker rate, an amount a unit traded, a minimum an order — the account's own tier where the broker's API says it, its published schedule otherwise. `PriceReaderInterface::readPrice($symbol)` gives the last price of one of its markets; an app may register one of its own under a broker's name, for a broker whose prices cannot be read from here.
